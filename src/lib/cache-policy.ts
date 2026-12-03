@@ -24,6 +24,16 @@ const IGNORABLE_PARAMS = new Set([
 ]);
 
 /**
+ * Set by a page that rendered WITHOUT part of its data because the source
+ * refused or failed that read. Today: an artist page without its discography
+ * (src/lib/releases-fallback.ts). The middleware keeps such a page for one
+ * minute instead of its tier and never hands it out stale, exactly as it
+ * does for a half-translated page, so the full page returns within a minute of
+ * the source answering again. Sent to visitors on purpose: `curl -I` shows it.
+ */
+export const DATA_DEGRADED_HEADER = "x-data-degraded";
+
+/**
  * Reduce a request's query string to what actually affects the response.
  * Returns "" when every param is an ignorable tracking param (or there are
  * none), or null when any other param is present — callers should treat

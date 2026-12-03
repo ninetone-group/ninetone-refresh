@@ -12,6 +12,7 @@ import { isActiveBookingArtist } from "./booking-status";
 import { newsExcerpt } from "./excerpt";
 import { usesOffice } from "./office.ts";
 import { groupBookingTours, type TourStop } from "./booking-tours.ts";
+import { withoutRelatedOnFailure } from "./releases-fallback.ts";
 
 export async function getBookingTours(slug: string) {
   if (!usesOffice()) return [];
@@ -109,6 +110,10 @@ export type ArtistRelease = {
 export type ArtistDetailWithReleases = {
   fieldData: ArtistDetail;
   releases: ArtistRelease[];
+  /** The release read failed and `releases` is empty for THAT reason, not
+   *  because the artist has none. The page marks its response as degraded
+   *  (DATA_DEGRADED_HEADER) so it is not cached for the whole tier. */
+  releasesUnavailable?: true;
 };
 
 function pickReleasePortal(row: Record<string, unknown>, key: string): string {
@@ -141,16 +146,28 @@ function releaseCoverUrl(slug: string, album: string): string {
 
 // Pull artist + releases (portalData) by slug. Used by detail pages that
 // render a discography. Active or previous, single round-trip.
+//
+// When the release read fails, the artist is read again WITHOUT the portal and
+// returned with no releases and `releasesUnavailable` set: Office refused the
+// discography of seven artists for over a week (2026-12-03) and their pages
+// answered 500 the whole time. See src/lib/releases-fallback.ts.
 export async function getArtistDetailWithReleases(slug: string): Promise<ArtistDetailWithReleases | null> {
-  const rows = await fmFindWithPortals<ArtistDetail>("API_ARTIST_DETAIL", {
-    query: [{ filterActive: "==*", SLUG: slug }],
-    limit: 1,
-    // FM caps portal rows at whatever the layout's portal shows unless told
-    // otherwise — be explicit so a prolific discography never truncates.
-    portal: ["Green Web Category"],
-    portalLimits: { "Green Web Category": 500 },
+  const read = await withoutRelatedOnFailure({
+    what: `discography of ${slug}`,
+    full: () => fmFindWithPortals<ArtistDetail>("API_ARTIST_DETAIL", {
+      query: [{ filterActive: "==*", SLUG: slug }],
+      limit: 1,
+      // FM caps portal rows at whatever the layout's portal shows unless told
+      // otherwise — be explicit so a prolific discography never truncates.
+      portal: ["Green Web Category"],
+      portalLimits: { "Green Web Category": 500 },
+    }),
+    bare: () => getArtistBySlug(slug),
   });
-  const row = rows[0];
+  if (!read.complete) {
+    return read.value ? { fieldData: read.value, releases: [], releasesUnavailable: true } : null;
+  }
+  const row = read.value[0];
   if (!row) return null;
 
   const portal = (row.portalData?.["Green Web Category"] ?? []) as Record<string, unknown>[];
