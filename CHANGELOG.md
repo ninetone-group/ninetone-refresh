@@ -7,6 +7,14 @@ Seven Records artist pages answered 500 in both languages (Search Console: 14 se
 - An artist page whose release read fails now renders without a discography instead of answering 500. The failure is logged as `[related-read]`.
 - Such a page sends `x-data-degraded: discography` and is cached for one minute instead of the artist tier, and is never served stale, so the discography returns by itself within a minute of Office answering again.
 
+## 0.3.3.26 — 2026-11-29
+
+Search Console "Not found (404)" export, 199 URLs. 95 already resolved; this fixes the ones the site itself could fix.
+
+- Roster cards no longer link to a bare YouTube channel id or "@handle" from Office. Those were relative links (/records/UC…) that Google crawled as 404s; only real web addresses become links now, as on the detail pages.
+- Old URL shapes redirect: /clients and /clients/{slug} to the Management roster, /management/{slug} to the client page, and /index, /index.html, /index.php to the home page.
+- A hyphenated slug from an older site (/artists/mia-elfqvist, /management/joakim-lundell) is tried in its underscore form before the page answers 404.
+
 ## 0.3.3.25 — 2026-11-21
 
 - Use the flattened Office detail values returned by fmFind when loading an artist’s shop catalog.

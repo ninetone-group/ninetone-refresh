@@ -197,8 +197,27 @@ export function legacyRedirectTarget(pathname: string): string | null {
   if (booking) return `/ninetone-nation/${booking[1]}`;
   const artist = /^\/artists(?:\/([^/]+))?\/?$/.exec(pathname);
   if (artist) return artist[1] ? `/records/artists/${artist[1]}` : "/records/artists";
+  // Search Console 404 export, 2026-11-29. Three more shapes the sites before
+  // this one served. The detail page finishes the job for all of them: it
+  // sends a former client to the previous roster, a client who is an artist
+  // today to Records, and a hyphenated slug to its underscore form
+  // (cross-division.ts).
+  //   /clients, /clients/{slug}  → the Management roster and its client pages
+  const clients = /^\/clients(?:\/([^/]+))?\/?$/.exec(pathname);
+  if (clients) return clients[1] ? `/management/clients/${clients[1]}` : "/management/clients";
+  //   /management/{slug}         → the client page. NOT in public/_redirects:
+  //                                a `:slug` rule there would also swallow the
+  //                                real pages listed in MANAGEMENT_PAGES.
+  const managed = /^\/management\/([^/]+)\/?$/.exec(pathname);
+  if (managed && !MANAGEMENT_PAGES.has(managed[1])) return `/management/clients/${managed[1]}`;
+  //   /index, /index.html, /index.php → the home page (old Joomla links of
+  //                                the form /index.php?option=… land there too)
+  if (/^\/index(?:\.html|\.php)?\/?$/.test(pathname)) return "/";
   return null;
 }
+
+/** Real pages directly under /management. Add a new one here or the rule above redirects it. */
+const MANAGEMENT_PAGES: ReadonlySet<string> = new Set(["clients", "contact-management"]);
 
 export function legacyPreviousArtistTarget(pathname: string): string | null {
   const m = /^\/previous-artists\/(?:single\/)?([^/]+)\/?$/.exec(pathname);
