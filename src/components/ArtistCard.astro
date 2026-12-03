@@ -1,7 +1,7 @@
 ---
 import type { SectionTheme } from "../lib/sections";
 import { sectionAccent } from "../lib/sections";
-import { urlFor } from "../lib/url";
+import { urlFor, externalUrl } from "../lib/url";
 import { sharedT } from "../lib/t";
 
 // Locale-bound link builder (i18n Phase 2): every internal href on an
@@ -95,13 +95,22 @@ const href = url(hrefOverride ?? (
 ));
 
 type SocialIcon = "spotify" | "apple" | "youtube" | "soundcloud" | "instagram" | "tiktok";
-const socialEntries: Array<{ label: string; href: string; icon: SocialIcon }> = [];
-if (socials?.spotify) socialEntries.push({ label: "Spotify", href: socials.spotify, icon: "spotify" });
-if (socials?.apple) socialEntries.push({ label: "Apple Music", href: socials.apple, icon: "apple" });
-if (socials?.youtubeMusic || socials?.youtube) socialEntries.push({ label: "YouTube", href: socials.youtubeMusic || socials.youtube!, icon: "youtube" });
-if (socials?.soundcloud) socialEntries.push({ label: "SoundCloud", href: socials.soundcloud, icon: "soundcloud" });
-if (socials?.instagram) socialEntries.push({ label: "Instagram", href: socials.instagram, icon: "instagram" });
-if (socials?.tiktok) socialEntries.push({ label: "TikTok", href: socials.tiktok, icon: "tiktok" });
+const rawSocialEntries: Array<{ label: string; href: string; icon: SocialIcon }> = [];
+if (socials?.spotify) rawSocialEntries.push({ label: "Spotify", href: socials.spotify, icon: "spotify" });
+if (socials?.apple) rawSocialEntries.push({ label: "Apple Music", href: socials.apple, icon: "apple" });
+if (socials?.youtubeMusic || socials?.youtube) rawSocialEntries.push({ label: "YouTube", href: socials.youtubeMusic || socials.youtube!, icon: "youtube" });
+if (socials?.soundcloud) rawSocialEntries.push({ label: "SoundCloud", href: socials.soundcloud, icon: "soundcloud" });
+if (socials?.instagram) rawSocialEntries.push({ label: "Instagram", href: socials.instagram, icon: "instagram" });
+if (socials?.tiktok) rawSocialEntries.push({ label: "TikTok", href: socials.tiktok, icon: "tiktok" });
+
+// Office holds a bare YouTube channel id or "@handle" for some profiles. As an
+// href that is a RELATIVE link: the roster lists linked to /records/UC… and
+// Search Console reported them as 404s (2026-11-29). Same filter SocialRow and
+// StreamingRow already apply on the detail pages.
+const socialEntries = rawSocialEntries.flatMap((entry) => {
+  const safe = externalUrl(entry.href);
+  return safe ? [{ ...entry, href: safe }] : [];
+});
 
 ---
 

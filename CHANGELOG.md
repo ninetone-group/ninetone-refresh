@@ -1,5 +1,13 @@
 # 0.3.3.18 · 2026-11-18
 
+## 0.3.3.26 — 2026-11-29
+
+Search Console "Not found (404)" export, 199 URLs. 95 already resolved; this fixes the ones the site itself could fix.
+
+- Roster cards no longer link to a bare YouTube channel id or "@handle" from Office. Those were relative links (/records/UC…) that Google crawled as 404s; only real web addresses become links now, as on the detail pages.
+- Old URL shapes redirect: /clients and /clients/{slug} to the Management roster, /management/{slug} to the client page, and /index, /index.html, /index.php to the home page.
+- A hyphenated slug from an older site (/artists/mia-elfqvist, /management/joakim-lundell) is tried in its underscore form before the page answers 404.
+
 ## 0.3.3.25 — 2026-11-21
 
 - Use the flattened Office detail values returned by fmFind when loading an artist’s shop catalog.

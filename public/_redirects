@@ -43,3 +43,7 @@
 # Wikipedia's reference for Harley Huke links /artists/harley_huke (404 until 2026-11-10).
 /artists                        /records/artists                         301
 /artists/:slug                  /records/artists/:slug                   301
+
+# Client URLs with no division, from the same older site (Search Console 404 export, 2026-11-29).
+/clients                        /management/clients                      301
+/clients/:slug                  /management/clients/:slug                301

@@ -85,3 +85,14 @@ test("unknown and empty slugs stay a 404 (null); an empty roster (failed load) i
   assert.equal(crossDivisionTarget("", candidates), null);
   assert.equal(crossDivisionTarget("anjo", [{ path: ARTIST_PATH, roster: [] }, ...candidates]), "/ninetone-nation/anjo");
 });
+
+// --- hyphenated slugs (Search Console 404 export, 2026-11-29) -------------
+
+import { underscoredSlug } from "../src/lib/roster-redirect.ts";
+
+test("underscoredSlug: a hyphenated slug gets its underscore form, anything else is left alone", () => {
+  assert.equal(underscoredSlug("mia-elfqvist"), "mia_elfqvist");
+  assert.equal(underscoredSlug("a-friend-of-mine"), "a_friend_of_mine");
+  assert.equal(underscoredSlug("mia_elfqvist"), null, "nothing to change, so no second lookup");
+  assert.equal(underscoredSlug(""), null);
+});
