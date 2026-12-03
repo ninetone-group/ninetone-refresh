@@ -1,5 +1,12 @@
 # 0.3.3.18 · 2026-11-18
 
+## 0.3.3.27 — 2026-12-03
+
+Seven Records artist pages answered 500 in both languages (Search Console: 14 server errors). Office refuses the discography read for those artists with HTTP 400 "Invalid website read"; the same artist without releases reads fine. The cause is in Office and is reported to Patrik.
+
+- An artist page whose release read fails now renders without a discography instead of answering 500. The failure is logged as `[related-read]`.
+- Such a page sends `x-data-degraded: discography` and is cached for one minute instead of the artist tier, and is never served stale, so the discography returns by itself within a minute of Office answering again.
+
 ## 0.3.3.25 — 2026-11-21
 
 - Use the flattened Office detail values returned by fmFind when loading an artist’s shop catalog.

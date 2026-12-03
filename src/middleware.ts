@@ -39,6 +39,7 @@ import {
   legacyRedirectTarget,
   shouldBypassCache,
   trailingSlashRedirectTarget,
+  DATA_DEGRADED_HEADER,
 } from "./lib/cache-policy";
 import { canonicalHostRedirect } from "./lib/canonical-host";
 import { hasEnglishVersion, localizedPath, stripLocale } from "./lib/i18n";
@@ -443,7 +444,9 @@ export const onRequest = defineMiddleware((context, next) => withServerTiming(as
     // (found 2026-10-09: a 75-second-old copy still served Swedish with its
     // translation long since stored). Rendering costs this one visitor a few
     // hundred milliseconds instead.
-    const degradedCopy = hit.headers.has("x-translation");
+    // The same holds for a page rendered without part of its data
+    // (DATA_DEGRADED_HEADER): the stale copy is the incomplete one.
+    const degradedCopy = hit.headers.has("x-translation") || hit.headers.has(DATA_DEGRADED_HEADER);
     if (!stale || (canRevalidate && !degradedCopy)) {
       const res = new Response(hit.body, hit);
       res.headers.set("Cache-Control", visitorCacheControl(hit.headers.get("x-cache-ttl") ?? DEFAULT_TTL));
@@ -591,7 +594,12 @@ export const onRequest = defineMiddleware((context, next) => withServerTiming(as
   // anything that does not read as a recent time is simply not settling.
   const bumpedAt = Number.parseInt(version, 36);
   const settling = Number.isFinite(bumpedAt) && bumpedAt > 1e12 && Date.now() - bumpedAt < 120_000 && Date.now() >= bumpedAt;
-  const effectiveTtl = degraded || settling ? Math.min(ttl, 60) : ttl;
+  // DATA DEGRADED. The page itself says it rendered without part of its data
+  // (an artist page whose discography read failed, src/lib/releases-fallback.ts).
+  // Same one-minute lease, so the complete page is back within a minute of the
+  // source answering again instead of after the tier (1 h on artist pages).
+  const dataDegraded = res.headers.has(DATA_DEGRADED_HEADER);
+  const effectiveTtl = degraded || dataDegraded || settling ? Math.min(ttl, 60) : ttl;
 
   // Browser gets a short lease (60s), the edge holds the tiered TTL, and the
   // production CDN may serve stale while it revalidates in the background.

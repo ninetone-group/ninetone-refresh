@@ -1285,3 +1285,52 @@ test("editor locks: the middleware loads the lock map before the render, on the 
     assert.equal(await response.text(), "locked: Book an act for the party", path);
   }
 });
+
+// ---------------------------------------------------------------------------
+// 2026-12-03 — a page rendered without part of its data (x-data-degraded)
+// ---------------------------------------------------------------------------
+// Office refused the discography of seven artists; their pages now render
+// without it and say so in a header (src/lib/releases-fallback.ts). Such a
+// page must not be pinned for the artist tier, or it would keep missing its
+// discography for an hour after Office answers again.
+
+test("a page that reports missing data is cached for 60s, not its tier, and keeps the marker", async () => {
+  const runtime = createRuntime();
+  const response = await run(
+    new Request("https://www.ninetone.com/records/artists/previous/single/tommy_nilsson"),
+    async () => new Response("artist without discography", { headers: { "x-data-degraded": "discography" } }),
+    runtime,
+  );
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("x-cache-ttl"), "60", "the previous-artist tier is 3600");
+  assert.match(response.headers.get("Cache-Control"), /s-maxage=60,/);
+  assert.equal(response.headers.get("x-data-degraded"), "discography");
+  assert.equal(runtime.stored.length, 1, "still cached, briefly, to absorb a burst");
+  assert.equal(runtime.stored[0].response.headers.get("x-data-degraded"), "discography", "the stored copy must carry the marker or a stale hit could not recognise it");
+
+  // The same page WITH its data keeps the tier.
+  const complete = await run(
+    new Request("https://www.ninetone.com/records/artists/previous/single/tommy_nilsson"),
+    async () => new Response("artist with discography"),
+    createRuntime(),
+  );
+  assert.equal(complete.headers.get("x-cache-ttl"), "3600");
+  assert.equal(complete.headers.get("x-data-degraded"), null);
+});
+
+test("swr: a stale copy that was rendered without part of its data is re-rendered, never served again", async () => {
+  const hit = staleHit({ ageMs: 15_000, ttl: "60", body: "artist without discography" });
+  hit.headers.set("x-data-degraded", "discography");
+  const self = selfBinding();
+  const runtime = createRuntime({ hit, env: { CACHE_STATE: { get: async () => "7" }, SELF: self } });
+  let renders = 0;
+  const response = await run(
+    new Request("https://www.ninetone.com/records/artists/corroded"),
+    async () => { renders++; return new Response("artist with discography"); },
+    runtime,
+  );
+  assert.equal(await response.text(), "artist with discography");
+  assert.equal(response.headers.get("x-cache"), "miss");
+  assert.equal(renders, 1);
+  assert.equal(self.calls.length, 0, "rendered in this request; nothing left to revalidate");
+});

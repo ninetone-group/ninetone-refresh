@@ -7,6 +7,7 @@ import RosterStrip from "../../../components/RosterStrip.astro";
 import Discography from "../../../components/Discography.astro";
 import YouTubeFeed from "../../../components/YouTubeFeed.astro";
 import { getArtists, getArtistDetailWithReleases, getNewsForArtist, pickRelatedArtists, getPreviousArtists } from "../../../lib/ninetone";
+import { DATA_DEGRADED_HEADER } from "../../../lib/cache-policy";
 import { resolveChannelId, getYouTubeFeed } from "../../../lib/youtube";
 import { renderBio } from "../../../lib/markdown";
 import { urlFor } from "../../../lib/url";
@@ -63,10 +64,14 @@ const slug = String(artist.SLUG ?? "");
 // than left as a silent gap for the one RosterStrip call this file makes.
 const t = sharedT(Astro.locals);
 
-// Discography is core page content — a failed fetch fails the render (the
-// data layer serves last-known-good on transient errors; see lib/cache.ts).
+// The data layer serves the last-known-good discography on a transient error
+// (lib/cache.ts). When there is none and the release read still fails, the
+// page renders WITHOUT a discography instead of answering 500, and says so in
+// a header: the middleware then caches it for one minute, not the tier, so the
+// discography returns by itself (src/lib/releases-fallback.ts, 2026-12-03).
 const detail = await getArtistDetailWithReleases(slug);
 const releases = detail?.releases ?? [];
+if (detail?.releasesUnavailable) Astro.response.headers.set(DATA_DEGRADED_HEADER, "discography");
 
 const name = String(artist["Head Artist"] ?? "");
 
