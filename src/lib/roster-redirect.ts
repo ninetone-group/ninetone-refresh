@@ -83,3 +83,19 @@ export function crossDivisionTarget(slug: string, candidates: ReadonlyArray<Cros
   }
   return null;
 }
+
+// ---------------------------------------------------------------------------
+// Hyphenated slugs (2026-11-29)
+// ---------------------------------------------------------------------------
+//
+// WHY. An older ninetone.com wrote slugs with hyphens (/artists/mia-elfqvist,
+// /management/joakim-lundell); every slug today uses underscores and none
+// contains a hyphen (checked against the full sitemap, 2026-11-29). Search
+// Console still crawls the hyphenated ones. When a detail route has found
+// nothing for a slug, it tries the underscore form before giving up.
+
+/** The underscore form of a hyphenated slug, or null when there is nothing to change. */
+export function underscoredSlug(slug: string): string | null {
+  if (!slug.includes("-")) return null;
+  return slug.replaceAll("-", "_");
+}

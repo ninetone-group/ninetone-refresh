@@ -56,6 +56,29 @@ test("legacyRedirectTarget: artist URLs with no division reach the Records artis
   assert.equal(legacyRedirectTarget("/records/artists/harley_huke"), null);
 });
 
+test("legacyRedirectTarget: client URLs with no division, /management/{slug} and the old home URLs (Search Console 404 export, 2026-11-29)", () => {
+  assert.equal(legacyRedirectTarget("/clients"), "/management/clients");
+  assert.equal(legacyRedirectTarget("/clients/"), "/management/clients");
+  assert.equal(legacyRedirectTarget("/clients/mekbrudarna"), "/management/clients/mekbrudarna");
+  assert.equal(legacyRedirectTarget("/clients/a/b"), null);
+  assert.equal(legacyRedirectTarget("/clientsx/theo"), null);
+
+  assert.equal(legacyRedirectTarget("/management/joakim-lundell"), "/management/clients/joakim-lundell");
+  assert.equal(legacyRedirectTarget("/management/luddze_/"), "/management/clients/luddze_");
+  // The real pages under /management are never redirected.
+  assert.equal(legacyRedirectTarget("/management"), null);
+  assert.equal(legacyRedirectTarget("/management/"), null);
+  assert.equal(legacyRedirectTarget("/management/clients"), null);
+  assert.equal(legacyRedirectTarget("/management/clients/"), null);
+  assert.equal(legacyRedirectTarget("/management/contact-management"), null);
+
+  for (const home of ["/index", "/index.html", "/index.php", "/index.html/"]) {
+    assert.equal(legacyRedirectTarget(home), "/", home);
+  }
+  assert.equal(legacyRedirectTarget("/index.php/pantherfarm"), null, "old Joomla deep links stay 404");
+  assert.equal(legacyRedirectTarget("/indexes"), null);
+});
+
 test("legacyRedirectTarget: real routes and unrelated paths are never rewritten", () => {
   assert.equal(legacyRedirectTarget("/ninetone-nation/booking"), null, "the booking LISTING is a real page");
   assert.equal(legacyRedirectTarget("/ninetone-nation/booking/"), null);

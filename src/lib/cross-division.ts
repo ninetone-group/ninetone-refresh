@@ -17,6 +17,7 @@ import {
   PREVIOUS_CLIENT_PATH,
   NATION_PATH,
   crossDivisionTarget,
+  underscoredSlug,
   type CrossDivisionCandidate,
 } from "./roster-redirect.ts";
 
@@ -39,12 +40,22 @@ const LOADERS: ReadonlyArray<Loader> = [
  * 404. `from`'s own rosters are skipped — the route already searched them.
  * A roster that fails to load is treated as empty: a redirect lookup must
  * never turn a 404 into a 500.
+ *
+ * A hyphenated slug that matches nothing is tried once more in its underscore
+ * form (roster-redirect.ts), this time in EVERY division including `from`:
+ * the route searched its own rosters for the hyphenated spelling only.
  */
 export async function crossDivisionRedirect(slug: string, from: Division): Promise<string | null> {
   if (!slug) return null;
-  const others = LOADERS.filter((l) => l.division !== from);
-  const loaded = await Promise.allSettled(others.map((l) => l.load()));
-  const candidates: CrossDivisionCandidate[] = others.map((l, i) => {
+  const direct = await searchRosters(slug, LOADERS.filter((l) => l.division !== from));
+  if (direct) return direct;
+  const underscored = underscoredSlug(slug);
+  return underscored ? searchRosters(underscored, LOADERS) : null;
+}
+
+async function searchRosters(slug: string, loaders: ReadonlyArray<Loader>): Promise<string | null> {
+  const loaded = await Promise.allSettled(loaders.map((l) => l.load()));
+  const candidates: CrossDivisionCandidate[] = loaders.map((l, i) => {
     const r = loaded[i];
     return { path: l.path, roster: r.status === "fulfilled" ? r.value : [] };
   });
