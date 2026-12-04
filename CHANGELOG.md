@@ -1,5 +1,10 @@
 # 0.3.3.18 · 2026-11-18
 
+## 0.3.3.28 — 2026-12-04
+
+- News articles accept public video links from any platform in Office's existing four media slots. YouTube and standard Vimeo links stay inline, including YouTube Shorts/live URLs; other platforms show an accessible video card linking to the original clip.
+- News video badges use the same validated links as the article. Provider links and query parameters are preserved; unknown platforms are never framed automatically.
+
 ## 0.3.3.27 — 2026-12-03
 
 Seven Records artist pages answered 500 in both languages (Search Console: 14 server errors). Office refuses the discography read for those artists with HTTP 400 "Invalid website read"; the same artist without releases reads fine. The cause is in Office and is reported to Patrik.

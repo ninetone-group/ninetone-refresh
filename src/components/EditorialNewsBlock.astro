@@ -1,4 +1,5 @@
 ---
+import { newsVideos } from "../lib/news-video.ts";
 import NewsCard from "./NewsCard.astro";
 import { getNews } from "../lib/ninetone";
 import { urlFor } from "../lib/url";
@@ -44,11 +45,7 @@ const heading = headingProp ?? (await t("Latest stories."));
 const kicker = kickerProp ?? (await t("From the studios"));
 const allNewsCta = await t("All news");
 
-const hasNewsVideo = (p: Record<string, unknown>): boolean =>
-  ["ytLinkA", "ytLinkB", "ytLinkC", "ytLinkD"].some((k) => {
-    const v = p[k];
-    return typeof v === "string" && v.trim().length > 0;
-  });
+const hasNewsVideo = (p: Record<string, unknown>): boolean => newsVideos(p).length > 0;
 
 let posts: Awaited<ReturnType<typeof getNews>> = [];
 try {
