@@ -1,14 +1,11 @@
 ---
+import { newsVideos } from "../../lib/news-video.ts";
 import Base from "../../layouts/Base.astro";
 import NewsCard from "../../components/NewsCard.astro";
 import { getNews } from "../../lib/ninetone";
 import { fmText, sharedT } from "../../lib/t";
 
-const hasNewsVideo = (p: Record<string, unknown>): boolean =>
-  ["ytLinkA", "ytLinkB", "ytLinkC", "ytLinkD"].some((k) => {
-    const v = p[k];
-    return typeof v === "string" && v.trim().length > 0;
-  });
+const hasNewsVideo = (p: Record<string, unknown>): boolean => newsVideos(p).length > 0;
 
 // Core content — failures render the error page (never edge-cached) instead
 // of a silently-empty feed. Transients are absorbed by lib/cache.ts.

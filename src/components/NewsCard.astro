@@ -20,7 +20,7 @@ interface Props {
   lang?: "en" | "sv";
   /** Visual scale — sm/md/lg drive type sizes for grid hierarchy. */
   size?: "sm" | "md" | "lg";
-  /** Article includes one or more embedded YouTube videos (ytLinkA-D). */
+  /** Article includes video links, embedded where supported (historical ytLinkA-D slots). */
   hasVideo?: boolean;
   /** Route prefix the card links into. Defaults to "/news" (every existing
    *  caller). Guides (src/pages/guider/index.astro) pass "/guider" so this

@@ -1,0 +1,38 @@
+---
+import { newsVideo } from "../lib/news-video.ts";
+interface Props { href: string; title: string; openLabel?: string; externalLabel?: string; }
+const { href, title, openLabel = "Se klippet på", externalLabel = "Öppnas hos videoplattformen" } = Astro.props;
+const video = newsVideo(href);
+---
+{video && (
+  <section class="news-video" aria-label={`${title} · ${video.provider}`}>
+    {video.embed ? (
+      <div>
+        <iframe src={video.embed} class="news-video-player" title={`${title} · ${video.provider}`} loading="lazy" allowfullscreen></iframe>
+        <a class="news-video-open" href={video.href} target="_blank" rel="noopener noreferrer">{openLabel} {video.provider} ↗</a>
+      </div>
+    ) : (
+      <a class="news-video-link" href={video.href} target="_blank" rel="noopener noreferrer">
+        <span class="news-video-play" aria-hidden="true">▶</span>
+        <span class="news-video-copy">
+          <span class="news-video-provider">{video.provider}</span>
+          <span class="news-video-heading">{openLabel} {video.provider}</span>
+          <span class="news-video-note">{externalLabel} ↗</span>
+        </span>
+      </a>
+    )}
+  </section>
+)}
+<style>
+  .news-video-player { aspect-ratio: 16/9; width: 100%; border: 0; }
+  .news-video-open { display: inline-block; margin-top: .75rem; font-size: .8rem; color: inherit; text-underline-offset: .2em; }
+  .news-video-link { display: flex; align-items: center; gap: 1.5rem; padding: 2rem; background: var(--color-ninetone-paper-warm, #ece8de); border: 1px solid var(--color-ninetone-rule, #d9d4c8); color: var(--color-ninetone-ink, #0b1520); text-decoration: none; transition: border-color .2s, background .2s; }
+  .news-video-link:hover { border-color: currentColor; background: var(--color-ninetone-paper, #f7f5ef); }
+  .news-video-link:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+  .news-video-play { display: grid; place-items: center; flex-shrink: 0; width: 3.5rem; height: 3.5rem; border: 1px solid currentColor; border-radius: 50%; font-size: 1rem; padding-left: .15rem; }
+  .news-video-copy { display: grid; gap: .6rem; min-width: 0; }
+  .news-video-provider { font-size: .65rem; letter-spacing: .16em; text-transform: uppercase; }
+  .news-video-heading { font-family: var(--font-display, Georgia, serif); font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.15; }
+  .news-video-note { font-size: .8rem; opacity: .7; }
+  @media(max-width: 480px) { .news-video-link { padding: 1.25rem; gap: 1rem; } .news-video-play { width: 2.75rem; height: 2.75rem; } }
+</style>

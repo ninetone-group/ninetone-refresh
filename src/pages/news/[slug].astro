@@ -1,5 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
+import NewsVideo from "../../components/NewsVideo.astro";
+import { newsVideos } from "../../lib/news-video.ts";
 import { getNews } from "../../lib/ninetone";
 import { renderBio } from "../../lib/markdown";
 import { urlFor } from "../../lib/url";
@@ -64,9 +66,9 @@ const lede = await fm(String(post.shortMessage ?? ""));
 const image = post.image_webp ? String(post.image_webp) : undefined;
 const messageHtml = renderBio(await fm(String(post.MessageString ?? post.Message ?? ""), "markdown"));
 
-const ytLinks = [post.ytLinkA, post.ytLinkB, post.ytLinkC, post.ytLinkD]
-  .map((u) => String(u ?? "").trim())
-  .filter(Boolean);
+const videos = newsVideos(post);
+const openVideoLabel = await sharedT(Astro.locals)("Se klippet på");
+const externalVideoLabel = await sharedT(Astro.locals)("Öppnas hos videoplattformen");
 
 const slug = String(post.slug ?? "");
 const origin = pageJsonLdOrigin(Astro.request);
@@ -174,24 +176,9 @@ const displayDate = formatDate(date, dateLang);
     <div class="mx-auto max-w-2xl px-6 pb-16 pt-12">
       <div class="prose lede max-w-none" set:html={messageHtml}></div>
 
-      <!-- One video per row at the full text-column width. The old
-           two-column grid halved a lone video (most posts carry one),
-           which read as a thumbnail — Mikael, 2026-10-15. -->
-      {ytLinks.length > 0 && (
+      {videos.length > 0 && (
         <div class="mt-12 grid gap-8">
-          {ytLinks.map((url) => {
-            const idMatch = url.match(/(?:v=|youtu\.be\/|embed\/)([\w-]{11})/);
-            const id = idMatch ? idMatch[1] : null;
-            return id ? (
-              <iframe
-                src={`https://www.youtube.com/embed/${id}`}
-                class="aspect-video w-full"
-                title={title}
-                loading="lazy"
-                allowfullscreen
-              ></iframe>
-            ) : null;
-          })}
+          {videos.map((video) => <NewsVideo href={video.href} title={title} openLabel={openVideoLabel} externalLabel={externalVideoLabel} />)}
         </div>
       )}
 
