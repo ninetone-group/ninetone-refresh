@@ -1,5 +1,12 @@
 # 0.3.3.18 · 2026-11-18
 
+## 0.3.3.29 — 2026-12-09
+
+Two contact-form requests from Patrik.
+
+- The contact form now records which artist or client the visitor came from. The "Get in touch" and booking buttons on Records artist, Management client and Nation pages link with `?artist=<name>`; the form shows "Gäller: <name>" above the fields and sends it along. The email subject ends in "(re: <name>)" and the body starts with "Regarding: <name>". `artist` is an ignorable cache param: the form reads it in the browser, so every artist shares one cached contact page.
+- A submission without the form's message field (links for Records and Management, details for Nation) is now rejected by `/api/contact` too, not only by the browser. The empty "Test" mails had only a name and an email, which a bot posting straight to the endpoint could send. A message of only spaces now gets the browser's "please fill in" prompt instead of an error.
+
 ## 0.3.3.28 — 2026-12-04
 
 - News articles accept public video links from any platform in Office's existing four media slots. YouTube and standard Vimeo links stay inline, including YouTube Shorts/live URLs; other platforms show an accessible video card linking to the original clip.

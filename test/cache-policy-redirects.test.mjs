@@ -159,6 +159,8 @@ test("trailingSlashRedirectTarget: honours the SKIP list it shares with the cach
 test("canonicalSearch: tracking-only params collapse onto the bare cache key", () => {
   assert.equal(canonicalSearch(""), "");
   assert.equal(canonicalSearch("?utm_source=newsletter&utm_medium=email"), "");
+  // The contact page reads ?artist= in the browser only.
+  assert.equal(canonicalSearch("?artist=Joakim%20Lundell"), "");
 });
 
 test("canonicalSearch: any meaningful param returns null so the request bypasses the shared cache", () => {

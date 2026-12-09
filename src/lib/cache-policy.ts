@@ -21,6 +21,10 @@ const SKIP = [/^\/api\//, /^\/admin(\/|$)/, /^\/404(\/|$)/];
 const IGNORABLE_PARAMS = new Set([
   "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "utm_id",
   "fbclid", "gclid", "gbraid", "wbraid", "ttclid", "msclkid", "mc_cid", "mc_eid", "ref",
+  // ?artist= is added by the "Get in touch" buttons on artist/client/Nation pages.
+  // Only ContactForm's browser script reads it; the server render is identical, so
+  // every artist's link shares the one cached contact page. Never read it server-side.
+  "artist",
 ]);
 
 /**

@@ -231,7 +231,7 @@ const officialSuffix = await t("official.");
               <StreamingRow socials={socials} />
             </div>
             <a
-              href={url("/ninetone-nation/contact-ninetone-nation")}
+              href={url(`/ninetone-nation/contact-ninetone-nation?artist=${encodeURIComponent(name)}`)}
               class="mt-6 hidden w-full items-center justify-center gap-2 bg-ninetone-green px-4 py-3 text-sm font-semibold text-ninetone-paper transition-colors hover:bg-ninetone-green-dark md:inline-flex"
             >
               {bookLabel} {name} <span aria-hidden>→</span>
@@ -262,7 +262,7 @@ const officialSuffix = await t("official.");
           </div>
 
           <a
-            href={url("/ninetone-nation/contact-ninetone-nation")}
+            href={url(`/ninetone-nation/contact-ninetone-nation?artist=${encodeURIComponent(name)}`)}
             class="mt-6 inline-flex items-center gap-2 bg-ninetone-green px-4 py-3 text-sm font-semibold text-ninetone-paper transition-colors hover:bg-ninetone-green-dark md:hidden"
           >
             {bookLabel} {name} <span aria-hidden>→</span>
@@ -299,7 +299,7 @@ const officialSuffix = await t("official.");
               </div>
               <div class="flex flex-col gap-3 md:items-end md:text-right">
                 <a
-                  href={url("/ninetone-nation/contact-ninetone-nation")}
+                  href={url(`/ninetone-nation/contact-ninetone-nation?artist=${encodeURIComponent(name)}`)}
                   class="inline-flex items-center gap-2 self-start bg-ninetone-green px-4 py-3 text-sm font-semibold text-ninetone-paper transition-colors hover:bg-ninetone-green-dark md:self-end"
                 >
                   {sendBookingRequestLabel} <span aria-hidden>→</span>
