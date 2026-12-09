@@ -256,3 +256,35 @@ test("without an artist the subject is unchanged", async () => {
   assert.equal(e.emailSends[0].subject, "[Ninetone Records] Demo from Test Artist");
   assert.doesNotMatch(e.emailSends[0].text, /Regarding/);
 });
+
+test("the artist enquiry form (message, no links) is accepted and titled as an enquiry", async () => {
+  for (const [division, prefix] of [
+    ["records", "[Ninetone Records] Enquiry from"],
+    ["management", "[Ninetone Management] Enquiry from"],
+  ]) {
+    const e = env();
+    const res = await handleContact(
+      request(JSON.stringify({
+        division, name: "Anna Booker", email: "anna@example.com",
+        company: "Event AB", message: "Can Karakou play on 9 February?", regarding: "Karakou",
+      })),
+      e.value,
+    );
+    assert.equal(res.status, 200, division);
+    const sent = e.emailSends[0];
+    assert.equal(sent.subject, `${prefix} Anna Booker (re: Karakou)`);
+    assert.match(sent.text, /^Regarding: Karakou\n/);
+    assert.match(sent.text, /Message: Can Karakou play on 9 February\?/);
+    assert.match(sent.text, /Company: Event AB/);
+  }
+});
+
+test("a Nation booking still needs its details; a message alone is not enough", async () => {
+  const e = env();
+  const res = await handleContact(
+    request(JSON.stringify({ division: "nation", name: "A", email: "a@example.com", message: "hi" })),
+    e.value,
+  );
+  assert.equal(res.status, 400);
+  assert.deepEqual((await res.json()).fields, ["details"]);
+});
