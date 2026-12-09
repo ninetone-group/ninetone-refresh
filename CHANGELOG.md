@@ -1,5 +1,9 @@
 # 0.3.3.18 · 2026-11-18
 
+## 0.3.3.31 — 2026-12-09
+
+- Artist enquiry form laid out in one column again. The company field's `cols: 1` adds `sm:col-span-2`, which gave the single-column form grid a second column and squeezed email, message and the privacy notice side by side.
+
 ## 0.3.3.30 — 2026-12-09
 
 The "Get in touch" button on an artist page opened the demo form ("We want your music", links to your music required), and on a client page the talent-application form. Wrong form for a booker, brand or journalist asking about that artist.
