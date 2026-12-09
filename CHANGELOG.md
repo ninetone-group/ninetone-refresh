@@ -1,5 +1,13 @@
 # 0.3.3.18 · 2026-11-18
 
+## 0.3.3.30 — 2026-12-09
+
+The "Get in touch" button on an artist page opened the demo form ("We want your music", links to your music required), and on a client page the talent-application form. Wrong form for a booker, brand or journalist asking about that artist.
+
+- New artist enquiry form at /records/contact-artist and /management/contact-client: name, email, optional company, required message, plus "Gäller: <artist>". Records artist and Management client buttons now open it. Same inboxes as before; a Records enquiry is titled "[Ninetone Records] Enquiry from …" instead of "Demo from …". noindex, not in the sitemap.
+- `/api/contact` accepts either links (demo/talent form) or a message (enquiry form) for Records and Management; Nation still requires booking details.
+- Demo form heading read "We vill ha din musik." on the Swedish page; it now has a fixed wording, "Vi vill ha din musik.", as do all the enquiry form's texts (src/i18n/overrides.json).
+
 ## 0.3.3.29 — 2026-12-09
 
 Two contact-form requests from Patrik.

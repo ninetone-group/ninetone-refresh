@@ -47,15 +47,22 @@ const TEXT_FIELDS = ["links", "about", "message", "details"] as const;
 const SHORT_FIELDS = ["date", "company", "regarding"] as const;
 
 /**
- * The field each division's form marks required: what the visitor actually wants. The browser
+ * What the visitor actually wants: each division's forms require one of these. The browser
  * enforces it too, but bots post here directly; the empty "Test" submissions in Ninetone's inbox
- * (2026-12-09) had only a name and an email.
+ * (2026-12-09) had only a name and an email. `links` is the demo / talent form, `message` the
+ * artist enquiry form (src/components/ArtistEnquiry.astro), `details` the Nation booking form.
  */
-const REQUIRED_TEXT: Record<Division, (typeof TEXT_FIELDS)[number]> = {
-  records: "links",
-  management: "links",
-  nation: "details",
+const REQUIRED_TEXT: Record<Division, readonly (typeof TEXT_FIELDS)[number][]> = {
+  records: ["links", "message"],
+  management: ["links", "message"],
+  nation: ["details"],
 };
+
+/** A Records submission without music links came from the artist enquiry form, not a demo. */
+function subjectPrefix(division: Division, fields: Record<string, string>): string {
+  if (division === "records" && !fields.links) return "[Ninetone Records] Enquiry from";
+  return SUBJECT_PREFIX[division];
+}
 
 const MAX_NAME = 120;
 const MAX_EMAIL = 254;
@@ -133,7 +140,9 @@ async function parseBody(request: Request): Promise<ParsedFields | null> {
 function validate(parsed: ParsedFields): string[] {
   const invalidFields: string[] = [];
   if (!isDivision(parsed.division)) invalidFields.push("division");
-  else if (!parsed.fields[REQUIRED_TEXT[parsed.division]]) invalidFields.push(REQUIRED_TEXT[parsed.division]);
+  else if (!REQUIRED_TEXT[parsed.division].some((key) => parsed.fields[key])) {
+    invalidFields.push(...REQUIRED_TEXT[parsed.division]);
+  }
   if (!parsed.name || parsed.name.length > MAX_NAME) invalidFields.push("name");
   if (!parsed.email || parsed.email.length > MAX_EMAIL || !EMAIL_RE.test(parsed.email)) {
     invalidFields.push("email");
@@ -233,7 +242,7 @@ export async function handleContact(request: Request, env: CfEnv | null): Promis
         to: RECIPIENTS[division],
         from: FROM_ADDRESS,
         replyTo: parsed.email,
-        subject: `${SUBJECT_PREFIX[division]} ${parsed.name}${parsed.fields.regarding ? ` (re: ${parsed.fields.regarding})` : ""}`,
+        subject: `${subjectPrefix(division, parsed.fields)} ${parsed.name}${parsed.fields.regarding ? ` (re: ${parsed.fields.regarding})` : ""}`,
         text: buildEmailBody(parsed, kvKey),
       });
       delivered = true;

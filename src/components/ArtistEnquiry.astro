@@ -1,0 +1,65 @@
+---
+/**
+ * Enquiry about a specific artist or client (2026-12-09).
+ *
+ * The "Get in touch" button on a Records artist or Management client page used to open
+ * the demo / talent-application form ("We want your music", required "Links to your music"),
+ * which is the wrong form for a booker, brand or journalist asking about that artist. This
+ * page is the right one: name, email, optional company, and a required message. The artist
+ * arrives as ?artist=<name> and ContactForm shows and sends it (read in the browser, so the
+ * page stays one cached render; see IGNORABLE_PARAMS in src/lib/cache-policy.ts).
+ *
+ * Sends to the same division inbox as the division's main form. noindex: a thin form page
+ * whose only variation is a query string; not listed in the sitemap.
+ */
+import Base from "../layouts/Base.astro";
+import ContactForm from "./ContactForm.astro";
+import { sharedT } from "../lib/t";
+
+interface Props {
+  division: "records" | "management";
+}
+
+const { division } = Astro.props as Props;
+const t = sharedT(Astro.locals);
+
+// Every string below has a fixed sv + en wording in src/i18n/overrides.json.
+const [
+  pageTitle, description, kicker, heading, blurb, formTitle, submitLabel,
+  nameLabel, yourNamePlaceholder, emailLabel, companyLabel, optionalPlaceholder,
+  messageLabel, messagePlaceholder,
+] = await Promise.all([
+  "Get in touch about an artist",
+  "Booking, collaboration, press or anything else about one of our artists. Tell us what it's about and it reaches the right person at Ninetone.",
+  division === "records" ? "Records — Artist enquiry" : "Management — Client enquiry",
+  "Get in touch about the artist.",
+  "Booking, collaboration, press or anything else. Tell us what it's about and it reaches the right person at Ninetone.",
+  "What's it about?",
+  "Send",
+  "Name",
+  "Your name",
+  "Email",
+  "Company / organisation",
+  "Optional",
+  "Your message",
+  "What would you like to ask or propose?",
+].map((s) => t(s)));
+---
+
+<Base title={pageTitle} theme={division} description={description} noindex>
+  <ContactForm
+    theme={division}
+    division={division}
+    kicker={kicker}
+    heading={heading}
+    blurb={blurb}
+    formTitle={formTitle}
+    submitLabel={submitLabel}
+    fields={[
+      { type: "text", name: "name", label: nameLabel, placeholder: yourNamePlaceholder, required: true },
+      { type: "email", name: "email", label: emailLabel, placeholder: "you@email.com", required: true },
+      { type: "text", name: "company", label: companyLabel, placeholder: optionalPlaceholder, cols: 1 },
+      { type: "textarea", name: "message", label: messageLabel, placeholder: messagePlaceholder, rows: 6, required: true },
+    ]}
+  />
+</Base>
