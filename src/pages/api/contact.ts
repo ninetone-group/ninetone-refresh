@@ -40,9 +40,22 @@ const SUBJECT_PREFIX: Record<Division, string> = {
 // (2026-10-10). Recipients reply to the visitor via replyTo, so the sender is never answered.
 const FROM_ADDRESS = { email: "noreply@send.ninetone.com", name: "Ninetone website" };
 
-/** Fields accepted beyond the required name/email/division, all optional free text. */
+/** Fields accepted beyond the required name/email/division. */
 const TEXT_FIELDS = ["links", "about", "message", "details"] as const;
-const SHORT_FIELDS = ["date", "company"] as const;
+// `regarding` = the artist/client whose page the visitor came from (ContactForm fills it from
+// ?artist=). Without it Ninetone could not tell which client an enquiry was about (2026-12-09).
+const SHORT_FIELDS = ["date", "company", "regarding"] as const;
+
+/**
+ * The field each division's form marks required: what the visitor actually wants. The browser
+ * enforces it too, but bots post here directly; the empty "Test" submissions in Ninetone's inbox
+ * (2026-12-09) had only a name and an email.
+ */
+const REQUIRED_TEXT: Record<Division, (typeof TEXT_FIELDS)[number]> = {
+  records: "links",
+  management: "links",
+  nation: "details",
+};
 
 const MAX_NAME = 120;
 const MAX_EMAIL = 254;
@@ -120,6 +133,7 @@ async function parseBody(request: Request): Promise<ParsedFields | null> {
 function validate(parsed: ParsedFields): string[] {
   const invalidFields: string[] = [];
   if (!isDivision(parsed.division)) invalidFields.push("division");
+  else if (!parsed.fields[REQUIRED_TEXT[parsed.division]]) invalidFields.push(REQUIRED_TEXT[parsed.division]);
   if (!parsed.name || parsed.name.length > MAX_NAME) invalidFields.push("name");
   if (!parsed.email || parsed.email.length > MAX_EMAIL || !EMAIL_RE.test(parsed.email)) {
     invalidFields.push("email");
@@ -137,7 +151,9 @@ function validate(parsed: ParsedFields): string[] {
 
 function buildEmailBody(parsed: ParsedFields, kvKey: string): string {
   const lines = [`Name: ${parsed.name}`, `Email: ${parsed.email}`];
+  if (parsed.fields.regarding) lines.unshift(`Regarding: ${parsed.fields.regarding}`, "");
   for (const key of [...TEXT_FIELDS, ...SHORT_FIELDS]) {
+    if (key === "regarding") continue;
     const value = parsed.fields[key];
     if (value) lines.push(`${key[0].toUpperCase()}${key.slice(1)}: ${value}`);
   }
@@ -217,7 +233,7 @@ export async function handleContact(request: Request, env: CfEnv | null): Promis
         to: RECIPIENTS[division],
         from: FROM_ADDRESS,
         replyTo: parsed.email,
-        subject: `${SUBJECT_PREFIX[division]} ${parsed.name}`,
+        subject: `${SUBJECT_PREFIX[division]} ${parsed.name}${parsed.fields.regarding ? ` (re: ${parsed.fields.regarding})` : ""}`,
         text: buildEmailBody(parsed, kvKey),
       });
       delivered = true;

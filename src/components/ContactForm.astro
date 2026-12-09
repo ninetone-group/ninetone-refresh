@@ -122,6 +122,9 @@ const mailtoFooter = await t(
 );
 const privacyPolicyLabel = await t("privacy policy");
 const privacyPolicyForLabel = await t("for how we handle personal data.");
+// Shown above the fields when the visitor arrived from an artist/client page
+// (?artist=). Fixed wording in src/i18n/overrides.json.
+const regardingLabel = await t("Gäller");
 
 ---
 
@@ -182,6 +185,15 @@ const privacyPolicyForLabel = await t("for how we handle personal data.");
                   <input type="text" name="website" tabindex={-1} autocomplete="off" aria-hidden="true" />
                 </label>
               </div>
+
+              {/* Filled in the browser from ?artist= (the artist/client page's "Get in touch"
+                  button). Read client-side so every artist shares the one cached page;
+                  ?artist= is in cache-policy.ts's IGNORABLE_PARAMS for that reason. */}
+              <input type="hidden" name="regarding" value="" data-regarding-input />
+              <p class={`hidden border-l-2 ${accent.border} pl-4`} data-regarding>
+                <span class="block font-mono text-[0.625rem] uppercase tracking-[0.16em] text-ninetone-ink/65">{regardingLabel}</span>
+                <span class="mt-1 block font-display text-2xl leading-tight tracking-tight" data-regarding-name></span>
+              </p>
 
               {fields.map((f) => {
                 if (f.type === "textarea") {
@@ -292,6 +304,19 @@ const privacyPolicyForLabel = await t("for how we handle personal data.");
         const fallbackEmail = form.dataset.fallbackEmail || "hello@ninetone.com";
         const originalLabel = buttonLabel?.textContent ?? "Send";
 
+        // Which artist/client the visitor came from (?artist=Name, set by the detail
+        // pages' contact buttons). textContent only, capped like the server's short fields.
+        const regarding = (new URLSearchParams(location.search).get("artist") ?? "")
+          .replace(/\s+/g, " ").trim().slice(0, 120);
+        const regardingInput = form.querySelector<HTMLInputElement>("[data-regarding-input]");
+        const regardingBlock = form.querySelector<HTMLElement>("[data-regarding]");
+        const regardingName = form.querySelector<HTMLElement>("[data-regarding-name]");
+        if (regarding && regardingInput && regardingBlock && regardingName) {
+          regardingInput.value = regarding;
+          regardingName.textContent = regarding;
+          regardingBlock.classList.remove("hidden");
+        }
+
         // Bridge pattern (docs/i18n-phase-2-brief.md section 4, note 4): this
         // <script> runs client-side with no Astro.locals, so it cannot call
         // t() itself. Every string it needs was resolved server-side in the
@@ -325,6 +350,13 @@ const privacyPolicyForLabel = await t("for how we handle personal data.");
         form.addEventListener("submit", async (e) => {
           e.preventDefault();
           if (!button || !buttonLabel) return;
+
+          // `required` accepts a field of only spaces; the server rejects it. Clear such
+          // fields so the browser shows its own "please fill in this field" prompt.
+          form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("[required]").forEach((field) => {
+            if (!field.value.trim()) field.value = "";
+          });
+          if (!form.reportValidity()) return;
 
           button.disabled = true;
           buttonLabel.textContent = i18n.sending;

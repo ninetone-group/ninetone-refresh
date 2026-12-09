@@ -156,7 +156,7 @@ test("contact writes KV with expected key prefix and 90-day TTL, and emails the 
   ];
   for (const { division, recipient } of cases) {
     const configured = env();
-    const res = await handleContact(request(validPayload({ division, email: "sender@example.com" })), configured.value);
+    const res = await handleContact(request(validPayload({ division, email: "sender@example.com", details: "Corporate event, 9 February." })), configured.value);
     assert.equal(res.status, 200);
     const body = await res.json();
     assert.equal(body.ok, true);
@@ -215,4 +215,44 @@ test("newlines in single-line fields are collapsed before reaching the email sub
   const subject = e.emailSends[0].subject;
   assert.equal(/[\r\n]/.test(subject), false);
   assert.match(subject, /Eve Bcc: victim@example\.com$/);
+});
+
+test("contact rejects a submission without the division's message field (bots post name + email only)", async () => {
+  const cases = [
+    { division: "records", missing: "links", extra: {} },
+    { division: "management", missing: "links", extra: {} },
+    { division: "nation", missing: "details", extra: { links: "" } },
+  ];
+  for (const { division, missing, extra } of cases) {
+    for (const blank of [undefined, "", "   \n  "]) {
+      const e = env();
+      const res = await handleContact(request(validPayload({ division, [missing]: blank, ...extra })), e.value);
+      assert.equal(res.status, 400, `${division} with ${missing}=${JSON.stringify(blank)}`);
+      const body = await res.json();
+      assert.ok(body.fields.includes(missing));
+      assert.equal(e.kvWrites.length, 0);
+      assert.equal(e.emailSends.length, 0);
+    }
+  }
+});
+
+test("the artist the visitor came from leads the email subject and body", async () => {
+  const e = env();
+  const res = await handleContact(
+    request(validPayload({ division: "management", regarding: "Joakim\r\nLundell" })),
+    e.value,
+  );
+  assert.equal(res.status, 200);
+  const sent = e.emailSends[0];
+  assert.equal(sent.subject, "[Ninetone Management] Enquiry from Test Artist (re: Joakim Lundell)");
+  assert.match(sent.text, /^Regarding: Joakim Lundell\n\nName: Test Artist\n/);
+  assert.equal(sent.text.match(/Regarding:/g).length, 1);
+  assert.equal(JSON.parse(e.kvWrites[0][1]).regarding, "Joakim Lundell");
+});
+
+test("without an artist the subject is unchanged", async () => {
+  const e = env();
+  await handleContact(request(validPayload()), e.value);
+  assert.equal(e.emailSends[0].subject, "[Ninetone Records] Demo from Test Artist");
+  assert.doesNotMatch(e.emailSends[0].text, /Regarding/);
 });
