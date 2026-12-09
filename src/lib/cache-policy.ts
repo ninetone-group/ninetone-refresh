@@ -221,7 +221,7 @@ export function legacyRedirectTarget(pathname: string): string | null {
 }
 
 /** Real pages directly under /management. Add a new one here or the rule above redirects it. */
-const MANAGEMENT_PAGES: ReadonlySet<string> = new Set(["clients", "contact-management"]);
+const MANAGEMENT_PAGES: ReadonlySet<string> = new Set(["clients", "contact-management", "contact-client"]);
 
 export function legacyPreviousArtistTarget(pathname: string): string | null {
   const m = /^\/previous-artists\/(?:single\/)?([^/]+)\/?$/.exec(pathname);
