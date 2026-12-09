@@ -1,3 +1,4 @@
+import fs from "node:fs";
 /**
  * Direct unit coverage for the two pure redirect-target helpers in
  * src/lib/cache-policy.ts.
@@ -71,6 +72,13 @@ test("legacyRedirectTarget: client URLs with no division, /management/{slug} and
   assert.equal(legacyRedirectTarget("/management/clients"), null);
   assert.equal(legacyRedirectTarget("/management/clients/"), null);
   assert.equal(legacyRedirectTarget("/management/contact-management"), null);
+  // Every real page file directly under src/pages/management must be exempt, or it 301s
+  // to a client page that does not exist (/management/contact-client did, 2026-12-09).
+  for (const file of fs.readdirSync(new URL("../src/pages/management/", import.meta.url))) {
+    if (!file.endsWith(".astro") || file === "index.astro") continue;
+    const page = `/management/${file.replace(/\.astro$/, "")}`;
+    assert.equal(legacyRedirectTarget(page), null, page);
+  }
 
   for (const home of ["/index", "/index.html", "/index.php", "/index.html/"]) {
     assert.equal(legacyRedirectTarget(home), "/", home);

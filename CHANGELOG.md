@@ -1,5 +1,9 @@
 # 0.3.3.18 · 2026-11-18
 
+## 0.3.3.32 — 2026-12-09
+
+- /management/contact-client (the client enquiry form) 301'd to /management/clients/contact-client, a 404: the legacy `/management/{slug}` rule redirects anything not in `MANAGEMENT_PAGES`. Added it there, and a test now checks every page file under src/pages/management against that list.
+
 ## 0.3.3.31 — 2026-12-09
 
 - Artist enquiry form laid out in one column again. The company field's `cols: 1` adds `sm:col-span-2`, which gave the single-column form grid a second column and squeezed email, message and the privacy notice side by side.
