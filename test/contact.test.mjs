@@ -288,3 +288,36 @@ test("a Nation booking still needs its details; a message alone is not enough", 
   assert.equal(res.status, 400);
   assert.deepEqual((await res.json()).fields, ["details"]);
 });
+
+test("a submission that is only \"test\" gets the normal success answer but is neither stored nor emailed", async () => {
+  const cases = [
+    // The exact Nation mail Patrik received on 2026-12-15.
+    { division: "nation", name: "Test", email: "x@example.com", details: "Test", company: "Test Company" },
+    { division: "records", name: "Test", email: "x@example.com", links: "Test", about: "Test" },
+    { division: "management", name: "test", email: "x@example.com", message: "testing" },
+    { division: "records", name: "TEST", email: "x@example.com", links: "test test." },
+  ];
+  for (const payload of cases) {
+    const e = env();
+    const res = await handleContact(request(JSON.stringify(payload)), e.value);
+    assert.equal(res.status, 200, JSON.stringify(payload));
+    assert.deepEqual(await res.json(), { ok: true });
+    assert.equal(e.kvWrites.length, 0);
+    assert.equal(e.emailSends.length, 0);
+  }
+});
+
+test("a real enquiry that merely mentions testing, or comes from someone called Test, still arrives", async () => {
+  const cases = [
+    { division: "nation", name: "Test", email: "x@example.com", details: "We want to book Karakou on 9 February." },
+    { division: "nation", name: "Anna", email: "x@example.com", details: "Test" },
+    { division: "records", name: "Test", email: "x@example.com", links: "https://soundcloud.com/test" },
+    { division: "management", name: "Testa Testsson", email: "x@example.com", message: "test" },
+  ];
+  for (const payload of cases) {
+    const e = env();
+    const res = await handleContact(request(JSON.stringify(payload)), e.value);
+    assert.equal(res.status, 200, JSON.stringify(payload));
+    assert.equal(e.emailSends.length, 1, JSON.stringify(payload));
+  }
+});
