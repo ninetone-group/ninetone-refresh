@@ -137,6 +137,22 @@ async function parseBody(request: Request): Promise<ParsedFields | null> {
   };
 }
 
+/** "Test", "testing", "Test Company", "test test": a placeholder, not an answer. */
+const TEST_VALUE_RE = /^test(?:ing)?(?:[\s.!-]+[\p{L}\d]+)?[\s.!]*$/iu;
+
+/**
+ * A submission whose name and every written answer are only "test". The same sender put
+ * "Test" in every visible field of the Records and Nation forms for weeks (2026-12-15),
+ * leaving the hidden honeypot empty, so it reads as someone checking whether the form works
+ * before pitching, not a naive bot. No real enquiry consists of only that word. Treated like
+ * the honeypot: the sender sees success, nothing is stored or emailed.
+ */
+function isTestSubmission(parsed: ParsedFields): boolean {
+  if (!TEST_VALUE_RE.test(parsed.name)) return false;
+  const answers = TEXT_FIELDS.map((key) => parsed.fields[key]).filter(Boolean);
+  return answers.length > 0 && answers.every((value) => TEST_VALUE_RE.test(value));
+}
+
 function validate(parsed: ParsedFields): string[] {
   const invalidFields: string[] = [];
   if (!isDivision(parsed.division)) invalidFields.push("division");
@@ -219,6 +235,12 @@ export async function handleContact(request: Request, env: CfEnv | null): Promis
   }
 
   const division = parsed.division as Division;
+
+  if (isTestSubmission(parsed)) {
+    console.log(`contact: dropped test submission division=${division}`);
+    return json(200, { ok: true });
+  }
+
   const kvKey = `${division}:${new Date().toISOString()}:${crypto.randomUUID()}`;
   const record = {
     division,
