@@ -185,7 +185,7 @@ const canonicalUrl = canonical
     : `${origin}${basePath(canonical.startsWith("/") ? canonical : `/${canonical}`)}`
   : `${origin}${basePath(localizedPath(currentPath, lang))}`;
 
-const ogImageUrl = ogImage || `${origin}${basePath("/og-default.png")}`;
+const ogImageUrl = ogImage?.startsWith("/") ? new URL(ogImage, origin).href : ogImage || `${origin}${basePath("/og-default.png")}`;
 const ogLocale = lang === "sv" ? "sv_SE" : "en_GB";
 const ogLocaleAlternate = lang === "sv" ? "en_GB" : "sv_SE";
 
