@@ -1,5 +1,9 @@
 # 0.3.3.18 · 2026-11-18
 
+## 0.3.3.34 — 2026-12-28
+
+- Resolve local article images to absolute URLs for X and Open Graph previews.
+
 ## 0.3.3.33 — 2026-12-15
 
 - Contact submissions that are only "test" are dropped: the name and every written answer are "Test", "testing", "Test Company" and the like. The sender sees the normal success message; nothing is stored or emailed (same treatment as the honeypot), and the Worker logs `contact: dropped test submission division=…` without personal data. The same Gmail address kept sending "Test" in every visible field of the Nation and Records forms after 0.3.3.29 required a message, leaving the honeypot empty, so it looks like someone checking the form before pitching rather than a naive bot. A real enquiry from someone named Test, or one that links to a "test" URL, still arrives.
