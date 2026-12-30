@@ -1,5 +1,9 @@
 # 0.3.3.18 · 2026-11-18
 
+## 0.3.3.35 — 2026-12-30
+
+- Use Ninetone's full white logo on its red background for search-result and browser icons. Provide a 96px PNG, a multi-size ICO and a matching Apple touch icon; keep the legacy SVG consistent. Google Search needs to recrawl the homepage before its cached icon changes.
+
 ## 0.3.3.34 — 2026-12-28
 
 - Resolve local article images to absolute URLs for X and Open Graph previews.

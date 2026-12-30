@@ -47,6 +47,8 @@
 # Favicon & root assets.
 /favicon.ico
   Cache-Control: public, max-age=86400
+/favicon.png
+  Cache-Control: public, max-age=86400
 /favicon.svg
   Cache-Control: public, max-age=86400
 
